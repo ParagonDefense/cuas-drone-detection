@@ -1,0 +1,35 @@
+# CODEOWNERS
+# Each line is a pattern followed by one or more owners.
+# Owners are automatically requested for review on PRs that touch matching files.
+
+# Default: ParagonDefense org owns everything
+* @ParagonDefense
+
+# CI / tooling
+.github/                    @ParagonDefense
+pyproject.toml              @ParagonDefense
+setup.cfg                   @ParagonDefense
+requirements.txt            @ParagonDefense
+
+# Core pipeline
+main.py                     @ParagonDefense
+config.yaml                 @ParagonDefense
+
+# Sensor drivers
+acoustic.py                 @ParagonDefense
+microwave.py                @ParagonDefense
+pir.py                      @ParagonDefense
+seismic.py                  @ParagonDefense
+gpio_manager.py             @ParagonDefense
+hub.py                      @ParagonDefense
+motion_event.py             @ParagonDefense
+
+# Fusion & alerting
+fuser.py                    @ParagonDefense
+
+# Display
+visualizer.py               @ParagonDefense
+
+# Assets & docs
+assets/                     @ParagonDefense
+README.md                   @ParagonDefense
