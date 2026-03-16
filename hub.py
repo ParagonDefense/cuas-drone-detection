@@ -30,27 +30,30 @@ Zone configuration example (config.yaml):
             pin: 22
             i2c_mode: false
 """
+
 from __future__ import annotations
+
 import threading
 import time
 from dataclasses import dataclass, field
-from typing import Dict, List, Optional, Callable
+from typing import Callable, Dict, List, Optional
 
-from sensors.motion_event import MotionEvent, MotionState, SensorType
-from sensors.motion.pir       import PIRSensor
+from sensors.motion.acoustic import AcousticSensor
 from sensors.motion.microwave import MicrowaveSensor
-from sensors.motion.acoustic  import AcousticSensor
-from sensors.motion.seismic   import SeismicSensor
+from sensors.motion.pir import PIRSensor
+from sensors.motion.seismic import SeismicSensor
+from sensors.motion_event import MotionEvent, SensorType
 
 
 @dataclass
 class ZoneActivity:
     """Aggregated motion confidence for a named coverage zone."""
-    zone:            str
-    active:          bool  = False
-    confidence:      float = 0.0
-    active_sensors:  List[str] = field(default_factory=list)
-    camera_fov:      Optional[tuple] = None   # (az_min, az_max) degrees
+
+    zone: str
+    active: bool = False
+    confidence: float = 0.0
+    active_sensors: List[str] = field(default_factory=list)
+    camera_fov: Optional[tuple] = None  # (az_min, az_max) degrees
     last_event_time: float = 0.0
     last_event_type: Optional[SensorType] = None
 
@@ -64,10 +67,10 @@ class ZoneActivity:
 
 # Sensor-type confidence weights (sum contribution to zone confidence)
 SENSOR_WEIGHTS = {
-    SensorType.PIR:       0.65,
+    SensorType.PIR: 0.65,
     SensorType.MICROWAVE: 0.75,
-    SensorType.ACOUSTIC:  0.80,
-    SensorType.SEISMIC:   0.55,
+    SensorType.ACOUSTIC: 0.80,
+    SensorType.SEISMIC: 0.55,
 }
 
 
@@ -86,22 +89,20 @@ class MotionHub:
     """
 
     def __init__(self, cfg: dict):
-        self._cfg   = cfg
+        self._cfg = cfg
         self._zones: Dict[str, ZoneActivity] = {}
         self._sensors: List = []
-        self._lock  = threading.Lock()
+        self._lock = threading.Lock()
         self._wake_callbacks: List[Callable[[ZoneActivity], None]] = []
         self._alert_callbacks: List[Callable[[MotionEvent], None]] = []
         self._decay_rate = cfg.get("confidence_decay_rate", 0.03)
 
         # Wake-on-motion: pipeline is "sleeping" until a sensor fires
-        self._pipeline_active   = not cfg.get("wake_on_motion", True)
-        self._wake_timeout      = cfg.get("wake_timeout_s", 10.0)
-        self._wake_until        = 0.0
+        self._pipeline_active = not cfg.get("wake_on_motion", True)
+        self._wake_timeout = cfg.get("wake_timeout_s", 10.0)
+        self._wake_until = 0.0
 
-        self._decay_thread = threading.Thread(
-            target=self._decay_loop, daemon=True
-        )
+        self._decay_thread = threading.Thread(target=self._decay_loop, daemon=True)
 
     def start(self):
         """Instantiate all sensors from config and start the decay loop."""
@@ -119,8 +120,10 @@ class MotionHub:
                 self._build_zone_sensors(zone_name, zone_cfg)
 
         self._decay_thread.start()
-        print(f"[MOTION-HUB] Started  zones={list(self._zones.keys())}  "
-              f"sensors={len(self._sensors)}  wake_on_motion={self._cfg.get('wake_on_motion', True)}")
+        print(
+            f"[MOTION-HUB] Started  zones={list(self._zones.keys())}  "
+            f"sensors={len(self._sensors)}  wake_on_motion={self._cfg.get('wake_on_motion', True)}"
+        )
 
     def _build_default_zone(self):
         """Default single-zone setup when no YAML zones are configured."""
@@ -199,7 +202,7 @@ class MotionHub:
         if not ev.is_active():
             return
 
-        weight  = SENSOR_WEIGHTS.get(ev.sensor_type, 0.5)
+        weight = SENSOR_WEIGHTS.get(ev.sensor_type, 0.5)
         contrib = ev.confidence * weight
 
         with self._lock:
@@ -207,7 +210,7 @@ class MotionHub:
             if zone_name not in self._zones:
                 self._zones[zone_name] = ZoneActivity(zone=zone_name)
             za = self._zones[zone_name]
-            za.active     = True
+            za.active = True
             za.confidence = min(1.0, za.confidence + contrib * 0.5)
             za.last_event_time = ev.timestamp
             za.last_event_type = ev.sensor_type
@@ -220,8 +223,10 @@ class MotionHub:
             self._pipeline_active = True
 
         if was_sleeping:
-            print(f"[MOTION-HUB] WAKE — zone={zone_name}  sensor={ev.sensor_id}  "
-                  f"type={ev.sensor_type.value}  conf={contrib:.2f}")
+            print(
+                f"[MOTION-HUB] WAKE — zone={zone_name}  sensor={ev.sensor_id}  "
+                f"type={ev.sensor_type.value}  conf={contrib:.2f}"
+            )
             for cb in self._wake_callbacks:
                 cb(za)
 

@@ -12,14 +12,14 @@ Usage:
     GPIO.add_event_detect(pin, GPIO.RISING, callback=cb, bouncetime=200)
 """
 
+import random
 import threading
 import time
-import random
-import math
 
 # ── Try importing real RPi.GPIO ────────────────────────────────────────────
 try:
     import RPi.GPIO as _RealGPIO
+
     _RealGPIO.setmode(_RealGPIO.BCM)
     _RealGPIO.setwarnings(False)
     GPIO = _RealGPIO
@@ -36,37 +36,41 @@ except (ImportError, RuntimeError):
         Simulates GPIO pin state and edge-detection callbacks.
         Each pin gets a background thread that fires realistic events.
         """
-        BCM  = "BCM"
+
+        BCM = "BCM"
         BOARD = "BOARD"
-        IN   = "IN"
-        OUT  = "OUT"
+        IN = "IN"
+        OUT = "OUT"
         HIGH = 1
-        LOW  = 0
-        RISING  = "RISING"
+        LOW = 0
+        RISING = "RISING"
         FALLING = "FALLING"
-        BOTH    = "BOTH"
-        PUD_UP   = "PUD_UP"
+        BOTH = "BOTH"
+        PUD_UP = "PUD_UP"
         PUD_DOWN = "PUD_DOWN"
 
         # Simulated event profiles per pin type
         # Override via sim_profile(pin, profile) before setup()
-        _PROFILES = {}          # pin → profile name
-        _PIN_STATE = {}         # pin → current value
-        _CALLBACKS = {}         # pin → list of (edge, callback)
-        _THREADS   = {}         # pin → Thread
-        _LOCK      = threading.Lock()
+        _PROFILES = {}  # pin → profile name
+        _PIN_STATE = {}  # pin → current value
+        _CALLBACKS = {}  # pin → list of (edge, callback)
+        _THREADS = {}  # pin → Thread
+        _LOCK = threading.Lock()
 
         # Default simulation rates (events/minute) per profile
         _RATES = {
-            "pir":       {"rate": 0.5,  "duration": 2.0,  "noise": 0.05},
-            "microwave": {"rate": 2.0,  "duration": 0.3,  "noise": 0.10},
-            "acoustic":  {"rate": 4.0,  "duration": 0.5,  "noise": 0.15},
-            "seismic":   {"rate": 0.3,  "duration": 1.5,  "noise": 0.08},
-            "generic":   {"rate": 1.0,  "duration": 1.0,  "noise": 0.10},
+            "pir": {"rate": 0.5, "duration": 2.0, "noise": 0.05},
+            "microwave": {"rate": 2.0, "duration": 0.3, "noise": 0.10},
+            "acoustic": {"rate": 4.0, "duration": 0.5, "noise": 0.15},
+            "seismic": {"rate": 0.3, "duration": 1.5, "noise": 0.08},
+            "generic": {"rate": 1.0, "duration": 1.0, "noise": 0.10},
         }
 
-        def setmode(self, mode): pass
-        def setwarnings(self, w): pass
+        def setmode(self, mode):
+            pass
+
+        def setwarnings(self, w):
+            pass
 
         def sim_profile(self, pin: int, profile: str):
             """Call before setup() to assign a sensor profile to a pin."""
@@ -104,13 +108,13 @@ except (ImportError, RuntimeError):
                 self._CALLBACKS.pop(pin, None)
 
         def cleanup(self, pins=None):
-            pass   # threads are daemon; they die with the process
+            pass  # threads are daemon; they die with the process
 
         def _sim_loop(self, pin: int, profile: str):
             cfg = self._RATES.get(profile, self._RATES["generic"])
-            rate       = cfg["rate"]        # events per minute
-            duration   = cfg["duration"]    # seconds HIGH
-            noise_prob = cfg["noise"]       # false-trigger probability
+            rate = cfg["rate"]  # events per minute
+            duration = cfg["duration"]  # seconds HIGH
+            noise_prob = cfg["noise"]  # false-trigger probability
 
             # Introduce a random phase offset so sensors don't all fire together
             time.sleep(random.uniform(0, 5))
@@ -148,7 +152,7 @@ except (ImportError, RuntimeError):
                 edge = self.FALLING
 
             if edge:
-                for (e, cb) in callbacks:
+                for e, cb in callbacks:
                     if cb and (e == edge or e == self.BOTH):
                         try:
                             cb(pin)

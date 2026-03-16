@@ -17,12 +17,13 @@ Typical GPIO wiring (RCWL-0516, digital mode):
     OUT  → GPIO data_pin (default: GPIO 27)
     CDS  → optional LDR for day/night gating (not used here)
 """
+
 from __future__ import annotations
+
 import threading
 import time
-import math
-from typing import Callable, Optional, List, Deque
 from collections import deque
+from typing import Callable, Deque, List, Optional
 
 from sensors.gpio_manager import GPIO, SIM_MODE
 from sensors.motion_event import MotionEvent, MotionState, SensorType
@@ -39,29 +40,29 @@ class MicrowaveSensor:
 
     # Typical FPV drone Doppler frequency range at X-band (10.525 GHz)
     # v = f_d * lambda / 2   → for lambda=2.85cm: 1 Hz ≈ 0.0143 m/s
-    _LAMBDA_CM = 2.85   # HB100 carrier wavelength
+    _LAMBDA_CM = 2.85  # HB100 carrier wavelength
     _DRONE_VEL_MIN_MPS = 3.0
     _DRONE_VEL_MAX_MPS = 30.0
 
     def __init__(
         self,
-        sensor_id:   str = "mw_0",
-        data_pin:    int = 27,
-        adc_channel: Optional[int] = None,    # set for analog mode
-        zone:        Optional[str] = None,
-        bouncetime:  int = 200,
-        on_event:    Optional[Callable[[MotionEvent], None]] = None,
+        sensor_id: str = "mw_0",
+        data_pin: int = 27,
+        adc_channel: Optional[int] = None,  # set for analog mode
+        zone: Optional[str] = None,
+        bouncetime: int = 200,
+        on_event: Optional[Callable[[MotionEvent], None]] = None,
     ):
-        self.sensor_id   = sensor_id
-        self.data_pin    = data_pin
+        self.sensor_id = sensor_id
+        self.data_pin = data_pin
         self.adc_channel = adc_channel
-        self.zone        = zone
+        self.zone = zone
         self.analog_mode = adc_channel is not None
-        self.on_event    = on_event
-        self.bouncetime  = bouncetime
+        self.on_event = on_event
+        self.bouncetime = bouncetime
 
-        self._state       = MotionState.IDLE
-        self._lock        = threading.Lock()
+        self._state = MotionState.IDLE
+        self._lock = threading.Lock()
         self._history: List[MotionEvent] = []
         self._doppler_buf: Deque[float] = deque(maxlen=128)  # for analog
         self._velocity_mps: Optional[float] = None
@@ -73,14 +74,13 @@ class MicrowaveSensor:
 
         if self.analog_mode:
             # Start ADC polling thread (SPI MCP3008 assumed)
-            self._adc_thread = threading.Thread(
-                target=self._adc_loop, daemon=True
-            )
+            self._adc_thread = threading.Thread(target=self._adc_loop, daemon=True)
             self._adc_thread.start()
             print(f"[MW] '{sensor_id}' analog mode — ADC ch{adc_channel}  zone={zone}")
         else:
             GPIO.add_event_detect(
-                data_pin, GPIO.BOTH,
+                data_pin,
+                GPIO.BOTH,
                 callback=self._gpio_callback,
                 bouncetime=bouncetime,
             )
@@ -115,6 +115,7 @@ class MicrowaveSensor:
         """
         try:
             import spidev
+
             spi = spidev.SpiDev()
             spi.open(0, 0)
             spi.max_speed_hz = 1_000_000
@@ -139,12 +140,14 @@ class MicrowaveSensor:
                 time.sleep(0.001)
 
         except ImportError:
-            print(f"[MW] spidev not installed — analog mode falling back to digital poll")
+            print("[MW] spidev not installed — analog mode falling back to digital poll")
             self._analog_sim_loop()
 
     def _analog_sim_loop(self):
         """Simulate analog Doppler signal for a passing drone."""
-        import math, random
+        import math
+        import random
+
         t = 0.0
         while True:
             # Simulate a drone at ~8 m/s Doppler ~560 Hz on HB100
@@ -164,16 +167,16 @@ class MicrowaveSensor:
         mean = sum(samples) / len(samples)
         crossings = 0
         for i in range(1, len(samples)):
-            if (samples[i-1] - mean) * (samples[i] - mean) < 0:
+            if (samples[i - 1] - mean) * (samples[i] - mean) < 0:
                 crossings += 1
 
         # Each zero-crossing pair = 1 cycle; sample rate ~1kHz over 50 samples → 20ms window
-        freq_hz = crossings / 2 / 0.05   # pairs per second
+        freq_hz = crossings / 2 / 0.05  # pairs per second
         vel = freq_hz * (self._LAMBDA_CM / 100) / 2  # Doppler formula
 
         is_drone_vel = self._DRONE_VEL_MIN_MPS <= vel <= self._DRONE_VEL_MAX_MPS
-        amplitude    = max(samples) - min(samples)
-        conf         = min(0.9, amplitude * 2) if is_drone_vel else min(0.4, amplitude)
+        amplitude = max(samples) - min(samples)
+        conf = min(0.9, amplitude * 2) if is_drone_vel else min(0.4, amplitude)
 
         with self._lock:
             self._velocity_mps = vel

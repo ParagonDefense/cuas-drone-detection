@@ -1,4 +1,5 @@
 """Mock hardware and GPU dependencies unavailable in CI."""
+
 import sys
 from unittest.mock import MagicMock
 

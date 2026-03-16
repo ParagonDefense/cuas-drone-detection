@@ -5,38 +5,35 @@ Stack: OpenCV + YOLOv8 + ByteTrack + Sensor Fusion
 """
 
 import argparse
-import sys
 import time
-import cv2
-import numpy as np
-from pathlib import Path
 
-from config import load_config
-from sensors.camera import CameraSource
-from sensors.thermal import ThermalSource
-from sensors.radar import RadarSource
-from sensors.motion.hub import MotionHub
-from detection.detector import DroneDetector
-from tracking.tracker import MultiObjectTracker
-from fusion.fuser import SensorFuser
+import cv2
 from alerting.alerter import Alerter
+from config import load_config
+from detection.detector import DroneDetector
 from display.visualizer import Visualizer
+from fusion.fuser import SensorFuser
+from sensors.camera import CameraSource
+from sensors.motion.hub import MotionHub
+from sensors.radar import RadarSource
+from sensors.thermal import ThermalSource
+from tracking.tracker import MultiObjectTracker
 
 
 def parse_args():
     p = argparse.ArgumentParser(description="C-UAS Drone Detection System")
-    p.add_argument("--config",       default="config.yaml")
-    p.add_argument("--source",       choices=["camera", "thermal", "radar", "all"], default="all")
-    p.add_argument("--camera-id",    type=int,   default=0)
-    p.add_argument("--thermal-url",  type=str,   default=None)
-    p.add_argument("--radar-port",   type=str,   default="/dev/ttyUSB0")
-    p.add_argument("--radar-udp",    type=str,   default=None)
-    p.add_argument("--video",        type=str,   default=None)
-    p.add_argument("--no-display",   action="store_true")
-    p.add_argument("--no-motion",    action="store_true", help="Disable motion sensors")
-    p.add_argument("--record",       type=str,   default=None)
-    p.add_argument("--conf",         type=float, default=0.4)
-    p.add_argument("--device",       type=str,   default="cpu")
+    p.add_argument("--config", default="config.yaml")
+    p.add_argument("--source", choices=["camera", "thermal", "radar", "all"], default="all")
+    p.add_argument("--camera-id", type=int, default=0)
+    p.add_argument("--thermal-url", type=str, default=None)
+    p.add_argument("--radar-port", type=str, default="/dev/ttyUSB0")
+    p.add_argument("--radar-udp", type=str, default=None)
+    p.add_argument("--video", type=str, default=None)
+    p.add_argument("--no-display", action="store_true")
+    p.add_argument("--no-motion", action="store_true", help="Disable motion sensors")
+    p.add_argument("--record", type=str, default=None)
+    p.add_argument("--conf", type=float, default=0.4)
+    p.add_argument("--device", type=str, default="cpu")
     return p.parse_args()
 
 
@@ -69,14 +66,17 @@ def build_pipeline(args, cfg):
 
         # Wake callback — log when pipeline wakes
         def on_wake(za):
-            print(f"[PIPELINE] Woken by zone={za.zone}  "
-                  f"sensors={za.active_sensors}  conf={za.confidence:.2f}")
+            print(
+                f"[PIPELINE] Woken by zone={za.zone}  "
+                f"sensors={za.active_sensors}  conf={za.confidence:.2f}"
+            )
+
         motion_hub.on_wake(on_wake)
 
-    detector   = DroneDetector(conf=args.conf, device=args.device, cfg=cfg.get("detection", {}))
-    tracker    = MultiObjectTracker(cfg.get("tracking", {}))
-    fuser      = SensorFuser(cfg.get("fusion", {}))
-    alerter    = Alerter(cfg.get("alerting", {}))
+    detector = DroneDetector(conf=args.conf, device=args.device, cfg=cfg.get("detection", {}))
+    tracker = MultiObjectTracker(cfg.get("tracking", {}))
+    fuser = SensorFuser(cfg.get("fusion", {}))
+    alerter = Alerter(cfg.get("alerting", {}))
     visualizer = Visualizer(cfg.get("display", {}), record_path=args.record)
 
     return sources, motion_hub, detector, tracker, fuser, alerter, visualizer
@@ -90,9 +90,9 @@ def run(args, cfg):
     if wake_on_motion:
         print("[SYS] Wake-on-motion ENABLED — camera/radar idle until sensor triggers")
 
-    frame_id  = 0
+    frame_id = 0
     fps_timer = time.time()
-    fps       = 0.0
+    fps = 0.0
 
     try:
         while True:
@@ -178,5 +178,5 @@ def run(args, cfg):
 
 if __name__ == "__main__":
     args = parse_args()
-    cfg  = load_config(args.config)
+    cfg = load_config(args.config)
     run(args, cfg)

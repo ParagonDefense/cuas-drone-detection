@@ -11,10 +11,12 @@ Wiring (BCM pin numbers, configurable):
 
 Sensitivity & timing are set via the onboard potentiometers on most modules.
 """
+
 from __future__ import annotations
+
 import threading
 import time
-from typing import Callable, Optional, List
+from typing import Callable, List, Optional
 
 from sensors.gpio_manager import GPIO, SIM_MODE
 from sensors.motion_event import MotionEvent, MotionState, SensorType
@@ -35,21 +37,21 @@ class PIRSensor:
 
     def __init__(
         self,
-        sensor_id:  str = "pir_0",
-        data_pin:   int = 17,
-        zone:       Optional[str] = None,
+        sensor_id: str = "pir_0",
+        data_pin: int = 17,
+        zone: Optional[str] = None,
         bouncetime: int = 500,
-        on_event:   Optional[Callable[[MotionEvent], None]] = None,
+        on_event: Optional[Callable[[MotionEvent], None]] = None,
     ):
-        self.sensor_id  = sensor_id
-        self.data_pin   = data_pin
-        self.zone       = zone
+        self.sensor_id = sensor_id
+        self.data_pin = data_pin
+        self.zone = zone
         self.bouncetime = bouncetime
-        self.on_event   = on_event
+        self.on_event = on_event
 
-        self._state     = MotionState.IDLE
+        self._state = MotionState.IDLE
         self._last_seen = 0.0
-        self._lock      = threading.Lock()
+        self._lock = threading.Lock()
         self._event_history: List[MotionEvent] = []
         self._active_since: Optional[float] = None
 

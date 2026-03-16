@@ -1,4 +1,5 @@
 """Unit tests for MotionEvent and related types."""
+
 import time
 
 import pytest
@@ -35,8 +36,14 @@ class TestToDict:
     def test_keys(self):
         d = make_event().to_dict()
         assert set(d.keys()) == {
-            "sensor_type", "sensor_id", "state", "confidence",
-            "zone", "raw_value", "frequency_hz", "timestamp",
+            "sensor_type",
+            "sensor_id",
+            "state",
+            "confidence",
+            "zone",
+            "raw_value",
+            "frequency_hz",
+            "timestamp",
         }
 
     def test_values_serialized(self):
@@ -48,8 +55,8 @@ class TestToDict:
         ).to_dict()
         assert d["sensor_type"] == "acoustic"
         assert d["state"] == "sustained"
-        assert d["confidence"] == 0.123   # rounded to 3dp
-        assert d["raw_value"] == 1.2346   # rounded to 4dp
+        assert d["confidence"] == 0.123  # rounded to 3dp
+        assert d["raw_value"] == 1.2346  # rounded to 4dp
 
     def test_optional_fields_default_none(self):
         d = make_event().to_dict()
