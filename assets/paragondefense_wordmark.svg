@@ -1,0 +1,22 @@
+<svg width="100%" viewBox="0 0 680 150" xmlns="http://www.w3.org/2000/svg">
+  <text
+    font-family="system-ui, -apple-system, sans-serif"
+    font-size="52"
+    font-weight="500"
+    letter-spacing="18"
+    fill="#111111"
+    x="340"
+    y="82"
+    text-anchor="middle"
+  >PARAGON</text>
+  <text
+    font-family="system-ui, -apple-system, sans-serif"
+    font-size="13"
+    font-weight="400"
+    letter-spacing="13"
+    fill="#1D9E75"
+    x="340"
+    y="112"
+    text-anchor="middle"
+  >DEFENSE</text>
+</svg>

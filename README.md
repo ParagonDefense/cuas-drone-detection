@@ -1,8 +1,21 @@
-# C-UAS FPV Drone Detection Pipeline
+<p align="center">
+  <img src="assets/paragondefense_wordmark.svg" alt="ParagonDefense" width="480"/>
+</p>
 
-Multi-sensor, multi-modal drone detection system using YOLOv8 + ByteTrack + sensor fusion.
+<p align="center">
+  <strong>C-UAS FPV Drone Detection Pipeline</strong><br/>
+  Multi-sensor, multi-modal drone detection using YOLOv8 · ByteTrack · Sensor Fusion
+</p>
+
+<p align="center">
+  <img src="https://img.shields.io/badge/python-3.10+-1D9E75?style=flat-square"/>
+  <img src="https://img.shields.io/badge/YOLOv8-ultralytics-1D9E75?style=flat-square"/>
+  <img src="https://img.shields.io/badge/platform-RPi%20%7C%20Jetson%20%7C%20x86-1D9E75?style=flat-square"/>
+  <img src="https://img.shields.io/badge/license-MIT-1D9E75?style=flat-square"/>
+</p>
 
 ---
+
 
 ## Architecture
 
