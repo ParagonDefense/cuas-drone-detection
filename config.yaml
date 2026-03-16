@@ -1,0 +1,137 @@
+# C-UAS Drone Detection — Example Configuration
+# Override any default from config.py here.
+
+camera:
+  width: 1280
+  height: 720
+  fps: 30
+
+thermal:
+  width: 640
+  height: 512
+  colormap: inferno        # inferno | hot | jet | bone | grey
+  auto_contrast: true
+
+radar:
+  type: simulated          # serial | udp | simulated
+  serial_port: /dev/ttyUSB0
+  baud_rate: 921600
+  udp_host: 0.0.0.0
+  udp_port: 10000
+  max_range_m: 500
+  min_velocity_mps: 0.5
+
+detection:
+  model: yolov8n.pt        # replace with fine-tuned drone model path
+  conf: 0.40
+  iou: 0.45
+  imgsz: 640
+  half: false              # set true on CUDA GPU for FP16 speedup
+
+tracking:
+  algorithm: bytetrack
+  max_age: 30
+  min_hits: 3
+  iou_threshold: 0.3
+  trajectory_len: 60
+
+fusion:
+  enabled: true
+  radar_visual_gate_m: 50
+  confidence_boost: 0.15
+  radar_only_alert: true
+
+alerting:
+  drone_classes: [drone, uav, fpv]
+  min_conf_alert: 0.55
+  cooldown_frames: 60
+  webhook_url: null        # e.g. https://hooks.slack.com/services/...
+  log_file: alerts.log
+
+display:
+  show_trajectories: true
+  show_radar_overlay: true
+  show_confidence: true
+  show_class: true
+  bbox_thickness: 2
+
+# ── Motion sensors ─────────────────────────────────────────────────────────
+motion:
+  wake_on_motion: true        # sleep camera/radar until a sensor fires
+  wake_timeout_s: 10          # seconds to stay awake after last trigger
+  confidence_decay_rate: 0.03 # how fast zone confidence fades per tick
+
+  zones:
+    north:
+      camera_fov: [-30, 30]   # degrees azimuth this zone maps to (cam centre=0)
+      pir:
+        - id: pir_north
+          pin: 17              # BCM GPIO pin
+          bouncetime: 500
+      microwave:
+        - id: mw_north
+          pin: 27
+          analog: false        # set true + adc_channel for HB100 analog mode
+      acoustic:
+        - id: acoustic_north
+          device_index: 0      # PyAudio device index (null = system default)
+          trigger_pin: 24      # GPIO OUT pin driven HIGH when drone detected
+          sensitivity: 2.5
+      seismic:
+        - id: seismic_north
+          pin: 22
+          i2c_mode: false      # set true for ADXL345 over I2C
+          threshold_g: 0.02
+
+    east:
+      camera_fov: [30, 90]
+      pir:
+        - id: pir_east
+          pin: 18
+      microwave:
+        - id: mw_east
+          pin: 23
+      seismic:
+        - id: seismic_east
+          pin: 25
+          i2c_mode: false
+
+motion:
+  wake_on_motion: true          # gate camera/radar until a sensor fires
+  wake_timeout_s: 10            # seconds pipeline stays awake after last trigger
+  confidence_decay_rate: 0.03   # per-tick confidence decay
+
+  # Zone definitions — map sensor coverage to camera FOV sectors
+  zones:
+    north:
+      camera_fov: [-30, 30]     # azimuth degrees this zone maps to on the image
+      pir:
+        - id: pir_north
+          pin: 17
+          bouncetime: 500
+      microwave:
+        - id: mw_north
+          pin: 27
+          analog: false
+      acoustic:
+        - id: acoustic_0
+          device_index: null    # null = system default mic
+          sensitivity: 2.5
+          trigger_pin: 24       # optional GPIO output to drive a spotlight/PTZ
+      seismic:
+        - id: seismic_north
+          pin: 22
+          i2c_mode: false       # set true + i2c_addr for ADXL345
+
+    east:
+      camera_fov: [30, 90]
+      pir:
+        - id: pir_east
+          pin: 18
+      microwave:
+        - id: mw_east
+          pin: 23
+      seismic:
+        - id: seismic_east
+          pin: 25
+          i2c_mode: false

@@ -1,0 +1,38 @@
+# C-UAS Drone Detection Pipeline — Python dependencies
+# Install: pip install -r requirements.txt
+
+# Core
+opencv-python>=4.8.0
+numpy>=1.24.0
+PyYAML>=6.0
+
+# ML / Detection
+ultralytics>=8.0.0          # YOLOv8 (includes PyTorch)
+torch>=2.0.0
+torchvision>=0.15.0
+
+# Radar serial comms
+pyserial>=3.5
+
+# HTTP alerts / webhook
+requests>=2.31.0
+
+# Optional: GPU acceleration (uncomment if using CUDA)
+# torch==2.1.0+cu118 --index-url https://download.pytorch.org/whl/cu118
+# torchvision==0.16.0+cu118 --index-url https://download.pytorch.org/whl/cu118
+
+# Optional: Apple Silicon MPS backend
+# torch>=2.0.0  (ships with MPS support on macOS 12.3+)
+
+# Motion sensors
+pyaudio>=0.2.13              # acoustic microphone capture
+smbus2>=0.4.3                # I2C for ADXL345 seismic sensor
+spidev>=3.6                  # SPI ADC for HB100 analog Doppler
+RPi.GPIO>=0.7.1              # Raspberry Pi GPIO (ignored on non-RPi hardware)
+
+# Motion sensors
+RPi.GPIO>=0.7.1                 # Raspberry Pi GPIO (skip on non-RPi)
+pyaudio>=0.2.13                 # Acoustic microphone capture
+numpy>=1.24.0                   # (already listed, used for FFT)
+smbus2>=0.4.2                   # I2C for ADXL345 accelerometer (seismic)
+spidev>=3.5                     # SPI for MCP3008 ADC (microwave analog mode)
